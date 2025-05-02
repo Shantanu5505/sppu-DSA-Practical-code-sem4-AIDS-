@@ -1,0 +1,75 @@
+SIZE = 20
+
+names = []
+priorities = []
+
+def add_patient(name, priority):
+    if len(names) >= SIZE:
+        print("Queue is full")
+        return
+
+    i = len(names) - 1
+    while i >= 0 and priority > priorities[i]:
+        names.insert(i + 1, names[i])
+        priorities.insert(i + 1, priorities[i])
+        i -= 1
+
+    names.insert(i + 1, name)
+    priorities.insert(i + 1, priority)
+
+def remove_patient():
+    if not names:
+        print("Queue is empty")
+        return
+
+    print(f"Removed: {names[0]}")
+    names.pop(0)
+    priorities.pop(0)
+
+def show_patients():
+    if not names:
+        print("Queue is empty")
+        return
+
+    for i in range(len(names)):
+        print(f"Patient: {names[i]} - ", end="")
+        if priorities[i] == 10:
+            print("Serious")
+        elif priorities[i] == 5:
+            print("Non-serious")
+        elif priorities[i] == 1:
+            print("Checkup")
+
+def main():
+    while True:
+        print("\n1. Add patient\n2. Show patients\n3. Remove patient\n0. Exit")
+        choice = int(input("Enter your choice: "))
+
+        if choice == 1:
+            name = input("Enter patient name: ")
+            priority = int(input("Enter priority (0 = Serious, 1 = Non-serious, 2 = Checkup): "))
+
+            if priority == 0:
+                add_patient(name, 10)
+            elif priority == 1:
+                add_patient(name, 5)
+            elif priority == 2:
+                add_patient(name, 1)
+            else:
+                print("Invalid priority")
+
+        elif choice == 2:
+            show_patients()
+
+        elif choice == 3:
+            remove_patient()
+
+        elif choice == 0:
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice")
+
+if __name__ == "__main__":
+    main()

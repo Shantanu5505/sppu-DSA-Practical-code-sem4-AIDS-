@@ -1,0 +1,57 @@
+from collections import deque
+
+def BFS(start, n, cost):
+    visited = [False] * n
+    q = deque([start])
+    visited[start] = True
+
+    print("BFS Traversal:")
+    while q:
+        v = q.popleft()
+        print(v, end=" ")
+
+        for j in range(n):
+            if cost[v][j] == 1 and not visited[j]:
+                q.append(j)
+                visited[j] = True
+    print()
+
+def DFS(start, n, cost):
+    visited = [False] * n
+    s = [start]
+    visited[start] = True
+
+    print("DFS Traversal:")
+    while s:
+        v = s.pop()
+        print(v, end=" ")
+
+        for j in range(n-1, -1, -1):
+            if cost[v][j] == 1 and not visited[j]:
+                s.append(j)
+                visited[j] = True
+    print()
+
+def main():
+    n = int(input("Enter number of vertices: "))
+    m = int(input("Enter number of edges: "))
+    cost = [[0] * n for _ in range(n)]
+
+    print("Enter edges (from to):")
+    for _ in range(m):
+        i, j = map(int, input().split())
+        cost[i][j] = 1
+        cost[j][i] = 1
+
+    print("Adjacency Matrix:")
+    for row in cost:
+        print(" ".join(map(str, row)))
+
+    start = int(input("Enter starting vertex for BFS: "))
+    BFS(start, n, cost)
+
+    start = int(input("Enter starting vertex for DFS: "))
+    DFS(start, n, cost)
+
+if __name__ == "__main__":
+    main()

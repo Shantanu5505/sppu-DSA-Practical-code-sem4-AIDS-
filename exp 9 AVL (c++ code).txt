@@ -1,0 +1,246 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Dictionary;
+
+class Node {
+    string keyword, meaning;
+    Node *left, *right;
+    int balance;
+public:
+    Node(string k, string m) {
+        keyword = k;
+        meaning = m;
+        left = right = nullptr;
+        balance = 0;
+    }
+    friend class Dictionary;
+};
+
+class Dictionary {
+    Node *root;
+public:
+    Dictionary() {
+        root = nullptr;
+    }
+
+    void insert(string key, string meaning) {
+        if (!root) {
+            root = new Node(key, meaning);
+            return;
+        }
+
+        Node *a = root, *parentA = nullptr;
+        Node *p = root, *parentP = nullptr;
+
+        while (p) {
+            if (p->balance != 0) {
+                a = p;
+                parentA = parentP;
+            }
+
+            if (key < p->keyword) {
+                parentP = p;
+                p = p->left;
+            } else if (key > p->keyword) {
+                parentP = p;
+                p = p->right;
+            } else {
+                return;
+            }
+        }
+
+        Node *newNode = new Node(key, meaning);
+        if (key < parentP->keyword)
+            parentP->left = newNode;
+        else
+            parentP->right = newNode;
+
+        int dir = (key < a->keyword) ? 1 : -1;
+        Node *b = (dir == 1) ? a->left : a->right;
+        Node *current = b;
+
+        while (current != newNode) {
+            if (key < current->keyword) {
+                current->balance = 1;
+                current = current->left;
+            } else {
+                current->balance = -1;
+                current = current->right;
+            }
+        }
+
+        if (a->balance == 0 || a->balance + dir == 0) {
+            a->balance += dir;
+            return;
+        }
+
+        if (dir == 1) {
+            if (b->balance == 1) {
+                a->left = b->right;
+                b->right = a;
+                a->balance = b->balance = 0;
+                if (!parentA)
+                    root = b;
+                else if (a == parentA->left)
+                    parentA->left = b;
+                else
+                    parentA->right = b;
+            } else {
+                Node *c = b->right;
+                b->right = c->left;
+                a->left = c->right;
+                c->left = b;
+                c->right = a;
+
+                if (c->balance == 1) {
+                    a->balance = -1;
+                    b->balance = 0;
+                } else if (c->balance == -1) {
+                    a->balance = 0;
+                    b->balance = 1;
+                } else {
+                    a->balance = b->balance = 0;
+                }
+                c->balance = 0;
+
+                if (!parentA)
+                    root = c;
+                else if (a == parentA->left)
+                    parentA->left = c;
+                else
+                    parentA->right = c;
+            }
+        } else {
+            if (b->balance == -1) {
+                a->right = b->left;
+                b->left = a;
+                a->balance = b->balance = 0;
+                if (!parentA)
+                    root = b;
+                else if (a == parentA->left)
+                    parentA->left = b;
+                else
+                    parentA->right = b;
+            } else {
+                Node *c = b->left;
+                a->right = c->left;
+                b->left = c->right;
+                c->left = a;
+                c->right = b;
+
+                if (c->balance == 1) {
+                    a->balance = 0;
+                    b->balance = -1;
+                } else if (c->balance == -1) {
+                    a->balance = 1;
+                    b->balance = 0;
+                } else {
+                    a->balance = b->balance = 0;
+                }
+                c->balance = 0;
+
+                if (!parentA)
+                    root = c;
+                else if (a == parentA->left)
+                    parentA->left = c;
+                else
+                    parentA->right = c;
+            }
+        }
+    }
+
+    void displayAscending(Node *r) {
+        if (r) {
+            displayAscending(r->left);
+            cout << r->keyword << " : " << r->meaning << endl;
+            displayAscending(r->right);
+        }
+    }
+
+    void displayDescending(Node *r) {
+        if (r) {
+            displayDescending(r->right);
+            cout << r->keyword << " : " << r->meaning << endl;
+            displayDescending(r->left);
+        }
+    }
+
+    void accept() {
+        string key, meaning;
+        cout << "Enter keyword: ";
+        cin >> key;
+        cout << "Enter meaning: ";
+        cin.ignore();
+        getline(cin, meaning);
+        insert(key, meaning);
+    }
+
+    Node* search(string key) {
+        Node *temp = root;
+        while (temp) {
+            if (key == temp->keyword)
+                return temp;
+            if (key < temp->keyword)
+                temp = temp->left;
+            else
+                temp = temp->right;
+        }
+        return nullptr;
+    }
+
+    void update(string key, string newMeaning) {
+        Node *found = search(key);
+        if (found) {
+            found->meaning = newMeaning;
+            cout << "Updated successfully\n";
+        } else {
+            cout << "Keyword not found\n";
+        }
+    }
+
+    Node* getRoot() {
+        return root;
+    }
+};
+
+int main() {
+    Dictionary d;
+    int choice;
+    string key, meaning;
+
+    do {
+        cout << "\n1. Insert\n2. Update\n3. Display Ascending\n4. Display Descending\n5. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                d.accept();
+                break;
+            case 2:
+                cout << "Enter keyword to update: ";
+                cin >> key;
+                cout << "Enter new meaning: ";
+                cin.ignore();
+                getline(cin, meaning);
+                d.update(key, meaning);
+                break;
+            case 3:
+                cout << "Ascending Order:\n";
+                d.displayAscending(d.getRoot());
+                break;
+            case 4:
+                cout << "Descending Order:\n";
+                d.displayDescending(d.getRoot());
+                break;
+            case 5:
+                break;
+            default:
+                cout << "Invalid choice\n";
+        }
+    } while (choice != 5);
+
+    return 0;
+}

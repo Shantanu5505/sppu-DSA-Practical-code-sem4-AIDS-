@@ -1,0 +1,177 @@
+class AVLNode:
+    def __init__(self, key, meaning):
+        self.key = key
+        self.meaning = meaning
+        self.left = None
+        self.right = None
+        self.height = 1
+
+class DictionaryAVL:
+    def insert(self, root, key, meaning):
+        if not root:
+            return AVLNode(key, meaning)
+        if key < root.key:
+            root.left = self.insert(root.left, key, meaning)
+        elif key > root.key:
+            root.right = self.insert(root.right, key, meaning)
+        else:
+            root.meaning = meaning
+            return root
+
+        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
+        balance = self.get_balance(root)
+
+        if balance > 1 and key < root.left.key:
+            return self.right_rotate(root)
+        if balance < -1 and key > root.right.key:
+            return self.left_rotate(root)
+        if balance > 1 and key > root.left.key:
+            root.left = self.left_rotate(root.left)
+            return self.right_rotate(root)
+        if balance < -1 and key < root.right.key:
+            root.right = self.right_rotate(root.right)
+            return self.left_rotate(root)
+
+        return root
+
+    def delete(self, root, key):
+        if not root:
+            return root
+        if key < root.key:
+            root.left = self.delete(root.left, key)
+        elif key > root.key:
+            root.right = self.delete(root.right, key)
+        else:
+            if not root.left:
+                return root.right
+            elif not root.right:
+                return root.left
+            temp = self.get_min_value_node(root.right)
+            root.key, root.meaning = temp.key, temp.meaning
+            root.right = self.delete(root.right, temp.key)
+
+        if not root:
+            return root
+
+        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
+        balance = self.get_balance(root)
+
+        if balance > 1 and self.get_balance(root.left) >= 0:
+            return self.right_rotate(root)
+        if balance > 1 and self.get_balance(root.left) < 0:
+            root.left = self.left_rotate(root.left)
+            return self.right_rotate(root)
+        if balance < -1 and self.get_balance(root.right) <= 0:
+            return self.left_rotate(root)
+        if balance < -1 and self.get_balance(root.right) > 0:
+            root.right = self.right_rotate(root.right)
+            return self.left_rotate(root)
+
+        return root
+
+    def search(self, root, key, comparisons=0):
+        comparisons += 1
+        if root is None or root.key == key:
+            return root, comparisons
+        if key < root.key:
+            return self.search(root.left, key, comparisons)
+        return self.search(root.right, key, comparisons)
+
+    def update(self, root, key, new_meaning):
+        node, _ = self.search(root, key)
+        if node:
+            node.meaning = new_meaning
+        else:
+            print("Keyword not found.")
+        return root
+
+    def display_in_order(self, root, ascending=True):
+        return self._in_order(root, ascending)
+
+    def _in_order(self, node, ascending):
+        result = []
+        if node:
+            result += self._in_order(node.left if ascending else node.right, ascending)
+            result.append((node.key, node.meaning))
+            result += self._in_order(node.right if ascending else node.left, ascending)
+        return result
+
+    def get_min_value_node(self, root):
+        if root is None or root.left is None:
+            return root
+        return self.get_min_value_node(root.left)
+
+    def get_height(self, node):
+        return node.height if node else 0
+
+    def get_balance(self, node):
+        return self.get_height(node.left) - self.get_height(node.right) if node else 0
+
+    def left_rotate(self, z):
+        y = z.right
+        T2 = y.left
+        y.left = z
+        z.right = T2
+        z.height = 1 + max(self.get_height(z.left), self.get_height(z.right))
+        y.height = 1 + max(self.get_height(y.left), self.get_height(y.right))
+        return y
+
+    def right_rotate(self, y):
+        x = y.left
+        T2 = x.right
+        x.right = y
+        y.left = T2
+        y.height = 1 + max(self.get_height(y.left), self.get_height(y.right))
+        x.height = 1 + max(self.get_height(x.left), self.get_height(x.right))
+        return x
+
+# User Interaction
+if __name__ == "__main__":
+    tree = DictionaryAVL()
+    root = None
+
+    while True:
+        print("\n--- Dictionary Menu ---")
+        print("1. Add new keyword")
+        print("2. Delete a keyword")
+        print("3. Update keyword's meaning")
+        print("4. Display dictionary (Ascending)")
+        print("5. Display dictionary (Descending)")
+        print("6. Search keyword")
+        print("7. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == '1':
+            key = input("Enter keyword: ")
+            meaning = input("Enter meaning: ")
+            root = tree.insert(root, key, meaning)
+            print("Keyword added/updated.")
+        elif choice == '2':
+            key = input("Enter keyword to delete: ")
+            root = tree.delete(root, key)
+            print("Keyword deleted if it existed.")
+        elif choice == '3':
+            key = input("Enter keyword to update: ")
+            new_meaning = input("Enter new meaning: ")
+            root = tree.update(root, key, new_meaning)
+        elif choice == '4':
+            print("Dictionary in Ascending Order:")
+            for k, m in tree.display_in_order(root, ascending=True):
+                print(f"{k}: {m}")
+        elif choice == '5':
+            print("Dictionary in Descending Order:")
+            for k, m in tree.display_in_order(root, ascending=False):
+                print(f"{k}: {m}")
+        elif choice == '6':
+            key = input("Enter keyword to search: ")
+            node, comparisons = tree.search(root, key)
+            if node:
+                print(f"Found: {node.key} => {node.meaning} | Comparisons: {comparisons}")
+            else:
+                print(f"'{key}' not found. Comparisons: {comparisons}")
+        elif choice == '7':
+            print("Exiting. Goodbye!")
+            break
+        else:
+            print("Invalid choice. Please enter a valid option.")

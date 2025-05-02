@@ -1,0 +1,84 @@
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+def insert(root, data):
+    if root is None:
+        return Node(data)
+    if data < root.data:
+        root.left = insert(root.left, data)
+    else:
+        root.right = insert(root.right, data)
+    return root
+
+def find_height(root):
+    if root is None:
+        return 0
+    left_height = find_height(root.left)
+    right_height = find_height(root.right)
+    return 1 + max(left_height, right_height)
+
+def find_min(root):
+    current = root
+    while current.left is not None:
+        current = current.left
+    return current.data
+
+def mirror_tree(root):
+    if root is None:
+        return
+    root.left, root.right = root.right, root.left
+    mirror_tree(root.left)
+    mirror_tree(root.right)
+
+def search(root, value):
+    if root is None:
+        return False
+    if root.data == value:
+        return True
+    elif value < root.data:
+        return search(root.left, value)
+    else:
+        return search(root.right, value)
+
+def inorder(root):
+    if root:
+        inorder(root.left)
+        print(root.data, end=" ")
+        inorder(root.right)
+
+if __name__ == "__main__":
+    print("Enter initial values to insert into BST :")
+    values = list(map(int, input().split()))
+    root = None
+    for val in values:
+        root = insert(root, val)
+
+    print("\nInorder traversal of original BST:")
+    inorder(root)
+
+    print("\n\nEnter a value to insert:")
+    new_val = int(input())
+    root = insert(root, new_val)
+    print("Inorder traversal after insertion:")
+    inorder(root)
+
+    height = find_height(root)
+    print(f"\n\nNumber of nodes in longest path from root: {height}")
+
+    min_val = find_min(root)
+    print(f"Minimum value in the BST: {min_val}")
+
+    mirror_tree(root)
+    print("Inorder traversal after mirroring the tree:")
+    inorder(root)
+
+    print("\n\nEnter a value to search:")
+    search_val = int(input())
+    found = search(root, search_val)
+    if found:
+        print(f"{search_val} is found in the tree.")
+    else:
+        print(f"{search_val} is not found in the tree.")

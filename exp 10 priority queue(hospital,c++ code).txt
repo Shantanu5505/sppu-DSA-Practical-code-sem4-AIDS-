@@ -1,0 +1,108 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int SIZE = 20;
+
+string names[SIZE];
+int priorities[SIZE];
+int front = -1, rear = -1;
+
+void addPatient(string name, int priority) {
+    if (rear == SIZE - 1 && front == 0) {
+        cout << "Queue is full\n";
+        return;
+    }
+
+    if (front == -1) {
+        front = rear = 0;
+        names[rear] = name;
+        priorities[rear] = priority;
+    } else {
+        int i = rear;
+        while (i >= front && priority > priorities[i]) {
+            names[i + 1] = names[i];
+            priorities[i + 1] = priorities[i];
+            i--;
+        }
+        names[i + 1] = name;
+        priorities[i + 1] = priority;
+        rear++;
+    }
+}
+
+void removePatient() {
+    if (front == -1) {
+        cout << "Queue is empty\n";
+        return;
+    }
+
+    cout << "Removed: " << names[front] << endl;
+
+    if (front == rear) {
+        front = rear = -1;
+    } else {
+        front++;
+    }
+}
+
+void showPatients() {
+    if (front == -1) {
+        cout << "Queue is empty\n";
+        return;
+    }
+
+    for (int i = front; i <= rear; i++) {
+        cout << "Patient: " << names[i] << " - ";
+        if (priorities[i] == 10)
+            cout << "Serious";
+        else if (priorities[i] == 5)
+            cout << "Non-serious";
+        else if (priorities[i] == 1)
+            cout << "Checkup";
+        cout << endl;
+    }
+}
+
+int main() {
+    int choice;
+
+    while (true) {
+        cout << "\n1. Add patient\n2. Show patients\n3. Remove patient\n0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            string name;
+            int level;
+
+            cout << "Enter patient name: ";
+            cin.ignore();
+            getline(cin, name);
+
+            cout << "Enter priority (0 = Serious, 1 = Non-serious, 2 = Checkup): ";
+            cin >> level;
+
+            if (level == 0)
+                addPatient(name, 10);
+            else if (level == 1)
+                addPatient(name, 5);
+            else if (level == 2)
+                addPatient(name, 1);
+            else
+                cout << "Invalid priority\n";
+
+        } else if (choice == 2) {
+            showPatients();
+        } else if (choice == 3) {
+            removePatient();
+        } else if (choice == 0) {
+            cout << "Goodbye!\n";
+            break;
+        } else {
+            cout << "Invalid choice\n";
+        }
+    }
+
+    return 0;
+}

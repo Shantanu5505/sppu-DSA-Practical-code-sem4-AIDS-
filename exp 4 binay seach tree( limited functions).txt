@@ -1,0 +1,54 @@
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+def insert(root, data):
+    if root is None:
+        return Node(data)
+    if data < root.data:
+        root.left = insert(root.left, data)
+    else:
+        root.right = insert(root.right, data)
+    return root
+
+def find_height(root):
+    if root is None:
+        return 0
+    left_height = find_height(root.left)
+    right_height = find_height(root.right)
+    return 1 + max(left_height, right_height)
+
+def find_min(root):
+    current = root
+    while current.left is not None:
+        current = current.left
+    return current.data
+
+def mirror_tree(root):
+    if root is None:
+        return
+    root.left, root.right = root.right, root.left
+    mirror_tree(root.left)
+    mirror_tree(root.right)
+
+if __name__ == "__main__":
+    print("Enter initial values to insert into BST:")
+    values = list(map(int, input().split()))
+    root = None
+    for val in values:
+        root = insert(root, val)
+
+    print("\nEnter a value to insert:")
+    new_val = int(input())
+    root = insert(root, new_val)
+
+    height = find_height(root)
+    print(f"\nNumber of nodes in longest path from root: {height}")
+
+    min_val = find_min(root)
+    print(f"Minimum value in the BST: {min_val}")
+
+    mirror_tree(root)
+    print("Tree has been mirrored.")

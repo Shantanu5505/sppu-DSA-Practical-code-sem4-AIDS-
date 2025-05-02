@@ -1,0 +1,68 @@
+print("DSL Assignment no: 1")    
+print("Telephone Directory using Hashing")
+
+clients_name = ['NA'] * 5
+clients_NO = ['NA'] * 5
+tab_size = len(clients_NO)
+
+def insert():
+    name = input("Enter the client's name: ")
+    try:
+        tel_no = int(input("Enter client's telephone number: "))
+    except ValueError:
+        print("Invalid phone number. Try again.")
+        return
+
+    index = tel_no % tab_size
+    original_index = index
+    inserted = False
+
+    while True:
+        if clients_name[index] == 'NA':
+            clients_name[index] = name
+            clients_NO[index] = tel_no
+            inserted = True
+            break
+        index = (index + 1) % tab_size
+        if index == original_index:
+            break
+
+    if inserted:
+        print("Data inserted successfully.")
+    else:
+        print("Directory is full. Cannot insert more clients.")
+
+    print("Clients' names:", clients_name)
+    print("Clients' telephone numbers:", clients_NO)
+
+def look_up():
+    x = input("Enter client's name to look up: ")
+    for i in range(tab_size):
+        if clients_name[i] == x:
+            print(f"{x} has telephone number: {clients_NO[i]}")
+            return
+    print(f"{x} not found in directory.")
+
+def main_menu():
+    while True:
+        print("\n------ Telephone Directory Menu ------")
+        print("1. Insert data in directory")
+        print("2. Look up client's telephone number")
+        print("3. Exit")
+        try:
+            ch = int(input("Enter your choice: "))
+        except ValueError:
+            print("Invalid input. Please enter a number.")
+            continue
+
+        if ch == 1:
+            insert()
+        elif ch == 2:
+            look_up()
+        elif ch == 3:
+            print("Exiting program.")
+            break
+        else:
+            print("Enter a valid choice.")
+
+main_menu()

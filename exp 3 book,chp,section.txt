@@ -1,0 +1,64 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+class Node {
+public:
+    std::string name;
+    std::vector<Node*> children;
+
+    Node(const std::string& name) : name(name) {}
+    ~Node() { for (auto c : children) delete c; }
+
+    void add(Node* child) { children.push_back(child); }
+
+    void print(int level = 0) {
+        std::cout << std::string(level * 2, ' ') << "- " << name << "\n";
+        for (auto c : children) c->print(level + 1);
+    }
+};
+
+Node* inputTree() {
+    std::string bookName;
+    std::cout << "Book name: ";
+    std::getline(std::cin, bookName);
+    Node* book = new Node(bookName);
+
+    int chCount; std::cout << "Chapters: "; std::cin >> chCount; std::cin.ignore();
+    for (int i = 0; i < chCount; ++i) {
+        std::string chName;
+        std::cout << " Chapter " << i+1 << " name: ";
+        std::getline(std::cin, chName);
+        Node* chapter = new Node(chName);
+        book->add(chapter);
+
+        int secCount; std::cout << "  Sections in " << chName << ": ";
+        std::cin >> secCount; std::cin.ignore();
+        for (int j = 0; j < secCount; ++j) {
+            std::string secName;
+            std::cout << "   Section " << j+1 << " name: ";
+            std::getline(std::cin, secName);
+            Node* section = new Node(secName);
+            chapter->add(section);
+
+            int subCount; std::cout << "    Subsections in " << secName << ": ";
+            std::cin >> subCount; std::cin.ignore();
+            for (int k = 0; k < subCount; ++k) {
+                std::string subName;
+                std::cout << "     Subsection " << k+1 << " name: ";
+                std::getline(std::cin, subName);
+                section->add(new Node(subName));
+            }
+        }
+    }
+
+    return book;
+}
+
+int main() {
+    Node* root = inputTree();
+    std::cout << "\nTree Structure:\n";
+    root->print();
+    delete root;
+    return 0;
+}

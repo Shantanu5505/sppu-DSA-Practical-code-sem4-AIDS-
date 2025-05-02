@@ -1,0 +1,147 @@
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include <cstring>
+
+using namespace std;
+
+const int MAX_EMPLOYEES = 100;
+
+struct Employee {
+    int id;
+    char name[50];
+    char designation[50];
+    double salary;
+};
+
+struct IndexRecord {
+    int id;
+    int position;
+};
+
+class EmployeeDatabase {
+private:
+    fstream dataFile;
+    fstream indexFile;
+    IndexRecord indexTable[MAX_EMPLOYEES];
+    int numRecords;
+
+public:
+    EmployeeDatabase(const string& dataFilename, const string& indexFilename) {
+        dataFile.open(dataFilename, ios::in | ios::out | ios::binary);
+        indexFile.open(indexFilename, ios::in | ios::out | ios::binary);
+        numRecords = 0;
+        rebuildIndex();
+    }
+
+    ~EmployeeDatabase() {
+        dataFile.close();
+        indexFile.close();
+    }
+
+    void rebuildIndex() {
+        indexFile.seekg(0, ios::beg);
+        numRecords = 0;
+        while (indexFile.read(reinterpret_cast<char*>(&indexTable[numRecords]), sizeof(IndexRecord))) {
+            numRecords++;
+        }
+    }
+
+    void addEmployee(const Employee& emp) {
+        dataFile.seekp(0, ios::end);
+        int position = dataFile.tellp();
+        dataFile.write(reinterpret_cast<const char*>(&emp), sizeof(Employee));
+
+        indexTable[numRecords].id = emp.id;
+        indexTable[numRecords].position = position;
+        numRecords++;
+
+        indexFile.seekp(0, ios::end);
+        indexFile.write(reinterpret_cast<const char*>(&indexTable[numRecords - 1]), sizeof(IndexRecord));
+
+        cout << "Employee added successfully." << endl;
+    }
+
+    void deleteEmployee(int id) {
+        bool found = false;
+        for (int i = 0; i < numRecords; ++i) {
+            if (indexTable[i].id == id) {
+                found = true;
+                indexTable[i].id = -1; // Marking as deleted
+                break;
+            }
+        }
+
+        if (found) {
+            cout << "Employee with ID " << id << " deleted successfully." << endl;
+        } else {
+            cout << "Employee with ID " << id << " not found." << endl;
+        }
+    }
+
+    void displayEmployee(int id) {
+        bool found = false;
+        for (int i = 0; i < numRecords; ++i) {
+            if (indexTable[i].id == id) {
+                found = true;
+                Employee emp;
+                dataFile.seekg(indexTable[i].position);
+                dataFile.read(reinterpret_cast<char*>(&emp), sizeof(Employee));
+                cout << "Employee ID: " << emp.id << endl;
+                cout << "Name: " << emp.name << endl;
+                cout << "Designation: " << emp.designation << endl;
+                cout << "Salary: " << emp.salary << endl;
+                break;
+            }
+        }
+
+        if (!found)
+            cout << "Employee with ID " << id << " not found." << endl;
+    }
+};
+
+int main() {
+    EmployeeDatabase database("employee_data.bin", "index_data.bin");
+    int choice;
+    Employee emp;
+
+    do {
+        cout << "1. Add Employee\n2. Delete Employee\n3. Display Employee\n4. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter Employee ID: ";
+                cin >> emp.id;
+                cout << "Enter Name: ";
+                cin.ignore();
+                cin.getline(emp.name, sizeof(emp.name));
+                cout << "Enter Designation: ";
+                cin.getline(emp.designation, sizeof(emp.designation));
+                cout << "Enter Salary: ";
+                cin >> emp.salary;
+                database.addEmployee(emp);
+                break;
+            case 2:
+                cout << "Enter Employee ID to delete: ";
+                int idToDelete;
+                cin >> idToDelete;
+                database.deleteEmployee(idToDelete);
+                break;
+            case 3:
+                cout << "Enter Employee ID to display: ";
+                int idToDisplay;
+                cin >> idToDisplay;
+                database.displayEmployee(idToDisplay);
+                break;
+            case 4:
+                cout << "Exiting...";
+                break;
+            default:
+                cout << "Invalid choice. Please try again.\n";
+        }
+    } while (choice != 4);
+
+    return 0;
+}
